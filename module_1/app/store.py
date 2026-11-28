@@ -1,3 +1,4 @@
+import re
 import unicodedata
 from difflib import SequenceMatcher
 from datetime import date
@@ -29,6 +30,20 @@ def tim_dieu_khoan(c: Corpus, so_hieu: str, dieu: str, khoan: str) -> DieuKhoan 
         (d for d in c.dieu_khoan if d.van_ban == so_hieu and d.dieu == dieu and d.khoan == khoan),
         None,
     )
+
+
+def tach_diem(noi_dung: str, diem: str) -> str | None:
+    """Đoạn của điểm `diem` ("a", "đ") trong nội dung khoản: từ dòng "a) …" tới trước điểm kế tiếp."""
+    out: list[str] = []
+    for line in noi_dung.split("\n"):
+        if m := re.match(r"^([a-zđ])\)\s", line):
+            if out:
+                break
+            if m[1] == diem.casefold():
+                out.append(line)
+        elif out:
+            out.append(line)
+    return "\n".join(out) or None
 
 
 def _fold(s: str) -> str:

@@ -10,7 +10,7 @@ from .impact import LOAI_THAY_DOI, gui_webhook, phan_tich
 from .models import (ArticleOut, CitationIn, DinhMuc, DuyetOut, ErrorOut, GraphOut, ImpactOut, QuanHe, SearchHit,
                      SearchIn, VanBan, VerifyOut)
 from . import db
-from .store import DATA_PATH, graph, load, norms, phien_ban_tai, search, tim_dieu_khoan, tim_van_ban, verify
+from .store import DATA_PATH, graph, load, norms, phien_ban_tai, search, tach_diem, tim_dieu_khoan, tim_van_ban, verify
 from .validity import ap_dung, tinh_trang
 
 app = FastAPI(
@@ -72,7 +72,9 @@ def get_document(so_hieu: str, as_of_date: date | None = None) -> VanBan:
 
 
 @app.get("/articles/{so_hieu:path}/{dieu}/{khoan}", responses=NOT_FOUND)
-def get_article(so_hieu: str, dieu: str, khoan: str, as_of_date: date | None = None) -> ArticleOut:
+def get_article(so_hieu: str, dieu: str, khoan: str, as_of_date: date | None = None,
+                diem: str | None = None) -> ArticleOut:
+    """`dieu = "PL-I"`, `khoan = "0"`: nội dung phụ lục. `diem=a`: chỉ trả điểm a) của khoản."""
     as_of = as_of_date or today_vn()
     dk = tim_dieu_khoan(CORPUS, so_hieu, dieu, khoan)
     if dk is None:
@@ -80,11 +82,14 @@ def get_article(so_hieu: str, dieu: str, khoan: str, as_of_date: date | None = N
     pb = phien_ban_tai(dk, as_of)
     if pb is None:
         raise _404("not_in_force", f"Điều khoản không có hiệu lực tại ngày {as_of.isoformat()}")
+    noi_dung = pb.noi_dung
+    if diem is not None and (noi_dung := tach_diem(pb.noi_dung, diem)) is None:
+        raise _404("article_not_found", f"Khoản không có điểm {diem})")
     vb = tim_van_ban(CORPUS, so_hieu)
     return ArticleOut(
-        so_hieu=so_hieu, dieu=dieu, khoan=khoan, tieu_de=dk.tieu_de, noi_dung=pb.noi_dung,
+        so_hieu=so_hieu, dieu=dieu, khoan=khoan, tieu_de=dk.tieu_de, noi_dung=noi_dung,
         hieu_luc_tu=pb.hieu_luc_tu, hieu_luc_den=pb.hieu_luc_den, nguon_sua_doi=pb.nguon_sua_doi,
-        as_of_date=as_of, minh_hoa=vb.minh_hoa if vb else True,
+        as_of_date=as_of, minh_hoa=vb.minh_hoa if vb else True, chuong=dk.chuong, muc=dk.muc, diem=diem,
     )
 
 
