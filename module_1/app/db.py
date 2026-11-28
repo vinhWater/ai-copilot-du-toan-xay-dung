@@ -34,7 +34,7 @@ def load(url: str) -> Corpus | None:
             pbs.setdefault(r["dieu_khoan_id"], []).append(PhienBan(
                 noi_dung=r["noi_dung"], hieu_luc_tu=r["hieu_luc_tu"], hieu_luc_den=r["hieu_luc_den"], nguon_sua_doi=nguon))
         dieu_khoan = [DieuKhoan(van_ban=r["van_ban"], dieu=r["dieu"], khoan=r["khoan"], tieu_de=r["tieu_de"],
-                                phien_ban=pbs.get(r["id"], []))
+                                chuong=r["chuong"], muc=r["muc"], phien_ban=pbs.get(r["id"], []))
                       for r in _rows(conn, "SELECT * FROM dieu_khoan ORDER BY id")]
         quan_he = [QuanHe(**{k: v for k, v in r.items() if k != "id"})
                    for r in _rows(conn, "SELECT * FROM quan_he ORDER BY nguon, id")]
@@ -53,8 +53,9 @@ def save(c: Corpus, url: str) -> None:
         cur.executemany(f"INSERT INTO van_ban ({', '.join(VB_COLS)}) VALUES ({', '.join(['%s'] * len(VB_COLS))})",
                         [[getattr(v, k) for k in VB_COLS] for v in c.van_ban])
         for dk in c.dieu_khoan:
-            dk_id = cur.execute("INSERT INTO dieu_khoan (van_ban, dieu, khoan, tieu_de) VALUES (%s, %s, %s, %s) RETURNING id",
-                                (dk.van_ban, dk.dieu, dk.khoan, dk.tieu_de)).fetchone()[0]
+            dk_id = cur.execute("INSERT INTO dieu_khoan (van_ban, dieu, khoan, tieu_de, chuong, muc) "
+                                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+                                (dk.van_ban, dk.dieu, dk.khoan, dk.tieu_de, dk.chuong, dk.muc)).fetchone()[0]
             cur.executemany(
                 "INSERT INTO phien_ban (dieu_khoan_id, thu_tu, noi_dung, hieu_luc_tu, hieu_luc_den, "
                 "sua_doi_so_hieu, sua_doi_dieu, sua_doi_khoan) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
