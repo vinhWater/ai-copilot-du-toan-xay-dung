@@ -95,7 +95,7 @@ def get_article(so_hieu: str, dieu: str, khoan: str, as_of_date: date | None = N
 
 @app.post("/search")
 def post_search(body: SearchIn) -> list[SearchHit]:
-    return search(CORPUS, body.query, body.as_of_date or today_vn(), body.top_k)
+    return _search(CORPUS, body.query, body.as_of_date or today_vn(), body.top_k)
 
 
 @app.post("/citations/verify")
@@ -168,6 +168,14 @@ def get_impact(so_hieu: str) -> ImpactOut:
         raise _404("document_not_found", "Không tìm thấy văn bản")
     return phan_tich(CORPUS, so_hieu)
 
+
+# Chunking & Indexing (BM25 bỏ dấu) do SV1 phụ trách; không có file thì dùng tìm từ khóa cũ.
+try:
+    from .index import search as _search
+except ModuleNotFoundError as e:
+    if e.name != f"{__package__}.index":
+        raise
+    _search = search
 
 # Pipeline nạp văn bản (POST /ingest) do SV1 phụ trách; chỉ gắn vào khi file có mặt.
 try:
