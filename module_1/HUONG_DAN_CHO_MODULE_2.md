@@ -161,6 +161,12 @@ Lỗi:
 - Không có khoản → `404` `article_not_found`.
 - Có khoản nhưng chưa/không còn hiệu lực tại ngày đó → `404` `not_in_force`.
 
+Bổ sung (28/11, không đổi field cũ):
+- Field mới `chuong`, `muc` (vd `"Chương II. DỰ TOÁN XÂY DỰNG"`, `"Mục 1. …"`; `""` nếu văn bản không chia chương/mục) và `diem`.
+- **Điểm:** `?diem=a` → `noi_dung` chỉ còn đoạn `a) …`, `diem = "a"`. Khoản không có điểm đó → `404` `article_not_found`.
+- **Phụ lục:** `dieu = "PL-I"`, `khoan = "0"` (vd `GET /articles/36/2026/TT-BXD/PL-I/0`). Bảng định mức trong phụ lục tra bằng `/norms`.
+- `GET /documents/…` có thêm `do_tin_cay_ocr` (% trung bình, `null` = không qua OCR).
+
 ### 4.4. `POST /citations/verify` — kiểm chứng trích dẫn (cho Citation Guard)
 
 Request:
@@ -301,6 +307,8 @@ Chỉ tính quan hệ **đã duyệt** làm đổi nội dung (`sua_doi`, `bo_su
 
 ### 5.3. Thay đổi khác
 - `/search` thành hybrid (tuần 7): có thể thêm field tùy chọn, **không bỏ** field cũ.
+  28/11: đã chấm điểm BM25 không dấu ("be tong" khớp "bê tông") + ưu tiên số hiệu; `score` không còn là số từ khớp
+  (chỉ dùng để xếp hạng). Chưa có tìm theo ngữ nghĩa (embedding).
 - Thêm `GET /health` (tuần 8) để kiểm tra API sống.
 - Mọi thay đổi phá vỡ hợp đồng sẽ được báo trước + tăng version.
 
