@@ -16,6 +16,7 @@ class VanBan(BaseModel):
     ngay_hieu_luc: date | None = None
     tinh_trang: TinhTrang | None = None
     minh_hoa: bool = True
+    do_tin_cay_ocr: float | None = None  # % trung bình khi nạp qua OCR; None = không qua OCR
 
 
 class NguonSuaDoi(BaseModel):
@@ -34,9 +35,11 @@ class PhienBan(BaseModel):
 class DieuKhoan(BaseModel):
     van_ban: str
     dieu: str
-    khoan: str
+    khoan: str  # "0" = cả điều (hoặc cả phụ lục: dieu = "PL-I")
     tieu_de: str = ""
     phien_ban: list[PhienBan]
+    chuong: str = ""  # "Chương I. QUY ĐỊNH CHUNG"; "" = văn bản không chia chương
+    muc: str = ""  # "Mục 1. ĐỊNH MỨC XÂY DỰNG"
 
 
 class QuanHe(BaseModel):
@@ -92,6 +95,9 @@ class ArticleOut(BaseModel):
     nguon_sua_doi: NguonSuaDoi | None
     as_of_date: date
     minh_hoa: bool
+    chuong: str = ""
+    muc: str = ""
+    diem: str | None = None  # có khi hỏi ?diem=a: noi_dung chỉ còn điểm đó
 
 
 class SearchIn(BaseModel):

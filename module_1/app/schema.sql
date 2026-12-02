@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS quan_he (
 );
 CREATE INDEX IF NOT EXISTS quan_he_dich ON quan_he (dich);
 
+-- Cột thêm sau (DB cũ vẫn chạy): độ tin cậy OCR, chương/mục của điều khoản.
+ALTER TABLE van_ban ADD COLUMN IF NOT EXISTS do_tin_cay_ocr real;  -- % trung bình; NULL = không qua OCR
+ALTER TABLE dieu_khoan ADD COLUMN IF NOT EXISTS chuong text NOT NULL DEFAULT '';
+ALTER TABLE dieu_khoan ADD COLUMN IF NOT EXISTS muc text NOT NULL DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS dinh_muc (
     ma_hieu         text PRIMARY KEY,
     ten_cong_tac    text NOT NULL,

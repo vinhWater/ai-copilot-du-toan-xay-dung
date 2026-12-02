@@ -67,3 +67,25 @@ def test_today_vn_lech_utc():
     from datetime import date, datetime, timezone
     from app.main import today_vn
     assert today_vn(datetime(2026, 6, 30, 18, 0, tzinfo=timezone.utc)) == date(2026, 7, 1)
+
+
+def _them_khoan_co_diem():
+    import app.main as main
+    from datetime import date
+    from app.models import DieuKhoan, PhienBan
+    main.CORPUS.dieu_khoan.append(DieuKhoan(
+        van_ban="02/2026/TT-MINHHOA", dieu="7", khoan="1", tieu_de="Điểm minh họa",
+        phien_ban=[PhienBan(noi_dung="1. Gồm:\na) Chi phí A;\ndòng tiếp của a\nb) Chi phí B.",
+                            hieu_luc_tu=date(2026, 1, 1))]))
+
+
+def test_article_diem():
+    _them_khoan_co_diem()
+    r = client.get("/articles/02/2026/TT-MINHHOA/7/1", params={"diem": "a", "as_of_date": "2026-08-01"}).json()
+    assert r["diem"] == "a" and r["noi_dung"] == "a) Chi phí A;\ndòng tiếp của a"
+
+
+def test_article_diem_khong_co():
+    _them_khoan_co_diem()
+    r = client.get("/articles/02/2026/TT-MINHHOA/7/1", params={"diem": "z", "as_of_date": "2026-08-01"})
+    assert r.status_code == 404 and r.json()["detail"]["code"] == "article_not_found"

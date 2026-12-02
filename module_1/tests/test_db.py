@@ -41,3 +41,14 @@ def test_duyet_luu_vao_db(url, monkeypatch):
     rid = client.get("/relations", params={"trang_thai": "de_xuat"}).json()[0]["id"]
     client.post(f"/relations/{rid}/approve")
     assert next(q for q in db.load(url).quan_he if q.id == rid).trang_thai_duyet == "da_duyet"
+
+
+def test_luu_cau_truc_va_tin_cay(url):
+    c = load(MINH_HOA)
+    c.van_ban[0].do_tin_cay_ocr = 93.4
+    c.dieu_khoan[0].chuong, c.dieu_khoan[0].muc = "Chương I. QUY ĐỊNH CHUNG", "Mục 1. MINH HỌA"
+    db.save(c, url)
+    c2 = db.load(url)
+    assert next(v for v in c2.van_ban if v.so_hieu == c.van_ban[0].so_hieu).do_tin_cay_ocr == 93.4
+    dk = c2.dieu_khoan[0]
+    assert (dk.chuong, dk.muc) == ("Chương I. QUY ĐỊNH CHUNG", "Mục 1. MINH HỌA")

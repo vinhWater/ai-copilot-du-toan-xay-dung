@@ -11,7 +11,7 @@ from .models import QuanHe
 
 SO_HIEU = r"\d+/\d{4}/[A-ZĐ0-9]+(?:-[A-ZĐ0-9]+)*"
 DIEU = re.compile(r"^Điều\s+(\d+[a-z]?)\.\s*(.*)")
-CHUONG = re.compile(r"^Chương\s+[IVXLC]+\b")
+CHUONG = re.compile(r"^Chương\s+[IVXLC]+\s*(?:[.:–-].*)?$")  # tiêu đề đứng riêng; "Chương II, Mục 2" là viện dẫn
 NGAY = re.compile(r"ngày (\d{1,2}) tháng (\d{1,2}) năm (\d{4})")
 REF = re.compile(r"(?:khoản (\d+[a-z]?) )?[Đđ]iều ((?:\d+[a-z]?(?:, | và ))*\d+[a-z]?)")  # "các điều 2, 3 và 19"
 # Câu thay thế / bãi bỏ: có thể nằm ở bất kỳ điều nào, kể cả ngay dòng "Điều 4. Thông tư này thay thế …"
